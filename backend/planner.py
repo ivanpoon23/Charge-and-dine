@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass
 class Charger:
     name: str
@@ -14,6 +15,22 @@ def reachable_chargers(chargers, position, miles_left):
         if charger.mile > position and charger.mile <= position + usable_miles(miles_left):
             reachable.append(charger)
     return reachable
+def pick_next_stop(chargers, position, miles_left):
+    options = reachable_chargers(chargers, position, miles_left)
+    if not options:
+        return None
+    return max(options, key=lambda charger: charger.mile)  
+def plan_trip(chargers, destination, miles_left, full_range):
+    position = 0
+    stops = []
+    while position + usable_miles(miles_left) < destination:
+        stop = pick_next_stop(chargers, position, miles_left)
+        if stop is None:
+            return None
+        stops.append(stop)
+        position = stop.mile
+        miles_left = full_range * 0.8
+    return stops  
 
 chargers = [
     Charger("A", 60),
@@ -22,5 +39,6 @@ chargers = [
     Charger("D", 210),
 ]
 
-print(reachable_chargers(chargers, 0, 150))
-print(reachable_chargers(chargers, 110, 200))
+print(plan_trip(chargers, 300, 150, 250))  # B, then D
+print(plan_trip(chargers, 100, 150, 250))  # []
+print(plan_trip(chargers, 500, 150, 250))  # None
