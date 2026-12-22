@@ -5,6 +5,7 @@ from dataclasses import dataclass
 class Charger:
     name: str
     mile:float
+    miles_per_min: float = 5.0
 
 def usable_miles(miles_left: float) -> float:
     return miles_left * 0.8
@@ -15,11 +16,13 @@ def reachable_chargers(chargers, position, miles_left):
         if charger.mile > position and charger.mile <= position + usable_miles(miles_left):
             reachable.append(charger)
     return reachable
+
 def pick_next_stop(chargers, position, miles_left):
     options = reachable_chargers(chargers, position, miles_left)
     if not options:
         return None
     return max(options, key=lambda charger: charger.mile)  
+
 def plan_trip(chargers, destination, miles_left, full_range):
     position = 0
     stops = []
@@ -33,13 +36,33 @@ def plan_trip(chargers, destination, miles_left, full_range):
         position = stop.mile
     return stops  
 
-chargers = [
-    Charger("A", 60),
-    Charger("B", 110),
-    Charger("C", 130),
-    Charger("D", 210),
-]
+def trip_minutes(stops, destination, miles_left, full_range):
+    position = 0
+    minutes = destination  # at 60 mph, 1 mile takes 1 minute
+    for stop in stops:
+        miles_on_arrival = miles_left - (stop.mile - position)
+        charged_to = max(miles_on_arrival, full_range * 0.8)
+        charging_time = (charged_to - miles_on_arrival) / stop.miles_per_min
+        minutes += charging_time
+        miles_left = charged_to
+        position = stop.mile
+    return minutes
 
-print(plan_trip(chargers, 300, 150, 250))  # B, then D
-print(plan_trip(chargers, 100, 150, 250))  # []
-print(plan_trip(chargers, 500, 150, 250))  # None
+def fastest_trip(chargers, destination, miles_left, full_range, position=0):
+    if position + usable_miles(miles_left) >= destination:
+        return destination - position, []
+
+    best = None
+    for stop in reachable_chargers(chargers, position, miles_left):
+        drive_time = stop.mile - position
+        miles_on_arrival = miles_left - drive_time 
+        charged_to = max(miles_on_arrival, full_range * 0.8)
+        charging_time = (charged_to - miles_on_arrival) / stop.miles_per_min
+        rest = fastest_trip(chargers, destination, charged_to, full_range, stop.mile)
+        if rest is None:
+            continue
+        rest_minutes, rest_stops = rest
+        total = drive_time + charging_time + rest_minutes
+        if best is None or total < best[0]:
+            best = (total, [stop] + rest_stops)
+    return best

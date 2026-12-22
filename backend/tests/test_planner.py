@@ -1,4 +1,4 @@
-from planner import Charger, plan_trip
+from planner import Charger, fastest_trip, plan_trip, trip_minutes
 
 
 chargers = [
@@ -23,4 +23,16 @@ def test_keeps_charge_above_80_percent():
     
 def test_no_stops_needed():
     assert plan_trip(chargers, 100, 150, 250) == []
+
+def test_fast_charger_beats_farther_one():
+    fast = Charger("Fast", 100, 10)
+    slow = Charger("Slow", 110, 1)
+    assert trip_minutes([fast], 250, 150, 250) == 265
+    assert trip_minutes([slow], 250, 150, 250) == 410
     
+def test_picks_fast_charger_over_farther_one():
+    fast = Charger("Fast", 100, 10)
+    slow = Charger("Slow", 110, 1)
+    minutes, stops = fastest_trip([fast, slow], 250, 150, 250)
+    assert minutes == 265
+    assert [s.name for s in stops] == ["Fast"]
