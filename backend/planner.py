@@ -28,8 +28,9 @@ def plan_trip(chargers, destination, miles_left, full_range):
         if stop is None:
             return None
         stops.append(stop)
+        miles_on_arrival = miles_left - (stop.mile - position)
+        miles_left = max(miles_on_arrival, full_range * 0.8)
         position = stop.mile
-        miles_left = full_range * 0.8
     return stops  
 
 chargers = [
