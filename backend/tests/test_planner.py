@@ -1,4 +1,4 @@
-from planner import Charger, fastest_trip, plan_trip, trip_minutes
+from planner import Charger, fastest_trip, fastest_trip_dijkstra, plan_trip, trip_minutes
 
 
 chargers = [
@@ -27,12 +27,16 @@ def test_no_stops_needed():
 def test_fast_charger_beats_farther_one():
     fast = Charger("Fast", 100, 10)
     slow = Charger("Slow", 110, 1)
-    assert trip_minutes([fast], 250, 150, 250) == 265
-    assert trip_minutes([slow], 250, 150, 250) == 410
+    assert trip_minutes([fast], 250, 150, 250) == 270
+    assert trip_minutes([slow], 250, 150, 250) == 415
     
-def test_picks_fast_charger_over_farther_one():
-    fast = Charger("Fast", 100, 10)
-    slow = Charger("Slow", 110, 1)
-    minutes, stops = fastest_trip([fast, slow], 250, 150, 250)
-    assert minutes == 265
-    assert [s.name for s in stops] == ["Fast"]
+def test_avoids_pointless_stops():
+    minutes, stops = fastest_trip(chargers, 300, 150, 250)
+    assert minutes == 362   
+    assert len(stops) == 2
+    
+def test_dijkstra_matches_recursion():
+    for destination in [100, 250, 300, 500]:
+        slow = fastest_trip(chargers, destination, 150, 250)
+        fast = fastest_trip_dijkstra(chargers, destination, 150, 250)
+        assert fast == slow

@@ -1,7 +1,8 @@
 from dataclasses import dataclass
+import heapq
 
-
-@dataclass
+STOP_MINUTES = 5
+@dataclass(order=True)
 class Charger:
     name: str
     mile:float
@@ -42,7 +43,7 @@ def trip_minutes(stops, destination, miles_left, full_range):
     for stop in stops:
         miles_on_arrival = miles_left - (stop.mile - position)
         charged_to = max(miles_on_arrival, full_range * 0.8)
-        charging_time = (charged_to - miles_on_arrival) / stop.miles_per_min
+        charging_time = (charged_to - miles_on_arrival) / stop.miles_per_min + STOP_MINUTES
         minutes += charging_time
         miles_left = charged_to
         position = stop.mile
@@ -57,7 +58,7 @@ def fastest_trip(chargers, destination, miles_left, full_range, position=0):
         drive_time = stop.mile - position
         miles_on_arrival = miles_left - drive_time 
         charged_to = max(miles_on_arrival, full_range * 0.8)
-        charging_time = (charged_to - miles_on_arrival) / stop.miles_per_min
+        charging_time = (charged_to - miles_on_arrival) / stop.miles_per_min + STOP_MINUTES
         rest = fastest_trip(chargers, destination, charged_to, full_range, stop.mile)
         if rest is None:
             continue
@@ -66,3 +67,34 @@ def fastest_trip(chargers, destination, miles_left, full_range, position=0):
         if best is None or total < best[0]:
             best = (total, [stop] + rest_stops)
     return best
+
+def fastest_trip_dijkstra(chargers, destination, miles_left, full_range):
+    queue = [(0, 0, miles_left, [])]  # minutes, position, miles_left, stops
+    visited = set()
+    while queue:
+        minutes, position, miles_left, stops = heapq.heappop(queue)
+        if position == destination:
+            return minutes, stops
+        if (position, miles_left) in visited:
+            continue
+        visited.add((position, miles_left))
+
+        if position + usable_miles(miles_left) >= destination:
+            arrival = minutes + destination - position
+            heapq.heappush(queue, (arrival, destination, 0, stops))
+            continue
+
+        for stop in reachable_chargers(chargers, position, miles_left):
+            # your turn:
+            # 1. drive_time, miles_on_arrival, charged_to, charging_time
+            #    (same four lines as fastest_trip)
+            # 2. new_minutes = minutes + drive_time + charging_time
+            # 3. push (new_minutes, stop.mile, charged_to, stops + [stop])
+            
+            drive_time = stop.mile - position
+            miles_on_arrival = miles_left - drive_time
+            charged_to = max(miles_on_arrival, full_range * 0.8)
+            charging_time = (charged_to - miles_on_arrival) / stop.miles_per_min + STOP_MINUTES
+            new_minutes = minutes + drive_time + charging_time
+            heapq.heappush(queue, (new_minutes, stop.mile, charged_to, stops + [stop]))
+    return None
