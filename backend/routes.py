@@ -1,5 +1,5 @@
 import os
-from math import asin, cos, radians, sin, sqrt
+from math import asin, ceil, cos, radians, sin, sqrt
 
 import httpx
 from dotenv import load_dotenv
@@ -38,6 +38,18 @@ def miles_along(points):
     for previous, current in zip(points, points[1:]):
         miles.append(miles[-1] + distance_miles(previous, current))
     return miles
+
+def fill_gaps(points, max_gap=0.25):
+    """Add points so none are more than max_gap miles apart."""
+    filled = [points[0]]
+    for previous, current in zip(points, points[1:]):
+        pieces = ceil(distance_miles(previous, current) / max_gap)
+        for i in range(1, pieces + 1):
+            fraction = i / pieces
+            lon = previous[0] + (current[0] - previous[0]) * fraction
+            lat = previous[1] + (current[1] - previous[1]) * fraction
+            filled.append((lon, lat))
+    return filled
 
 
 if __name__ == "__main__":

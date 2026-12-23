@@ -1,5 +1,5 @@
 from planner import Charger, fastest_trip_dijkstra
-from routes import distance_miles, fetch_route, miles_along
+from routes import distance_miles, fetch_route, fill_gaps, miles_along
 from stations import fetch_stations, max_power_kw
 
 MILES_PER_KWH = 3.5  # typical EV efficiency
@@ -33,6 +33,7 @@ def chargers_on_route(stations, points, miles, max_miles_off=2):
 
 if __name__ == "__main__":
     points, total = fetch_route((-122.4194, 37.7749), (-118.2437, 34.0522))
+    points = fill_gaps(points)
     miles = miles_along(points)
     gaps = [b - a for a, b in zip(miles, miles[1:])]
     print("Largest gap between points:", round(max(gaps), 2), "miles")

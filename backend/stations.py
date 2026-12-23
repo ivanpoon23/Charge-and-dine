@@ -7,6 +7,19 @@ load_dotenv()  # reads your .env file
 
 STATIONS_URL = "https://developer.nlr.gov/api/alt-fuel-stations/v1.json"
 
+TESLA_PLUGS = {"TESLA"}
+
+
+def max_power_kw(station, plugs=TESLA_PLUGS):
+    best = 0
+    for unit in station.get("ev_charging_units") or []:
+        for plug, connector in unit["connectors"].items():
+            if plug not in plugs:
+                continue
+            power = connector["power_kw"]
+            if power is not None and power > best:
+                best = power
+    return best
 
 def fetch_stations(limit="all"):
     response = httpx.get(
@@ -24,17 +37,6 @@ def fetch_stations(limit="all"):
     )
     response.raise_for_status()
     return response.json()["fuel_stations"]
-
-
-def max_power_kw(station):
-    best = 0
-    for unit in station.get("ev_charging_units") or []:
-        for connector in unit["connectors"].values():
-            power = connector["power_kw"]
-            if power is not None and power > best:
-                best = power
-    return best
-
 
 if __name__ == "__main__":
     for station in fetch_stations(limit=5):
