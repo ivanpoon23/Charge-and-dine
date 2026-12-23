@@ -40,8 +40,6 @@ def fastest_trip_with_meal(chargers, destination, miles_left, full_range, earlie
             # Choice 2: charge and eat
             meal_start = max(arrival, earliest)  # wait if you're early
             if not eaten and meal_start <= latest:
-                # your turn: set leave_at to whichever is later,
                 leave_at = max(meal_start + MEAL_MINUTES, charged_at)
-                # charged_at or the end of the meal
                 heapq.heappush(queue, (leave_at, stop.mile, charged_to, True, stops + [stop], [stop]))
     return None

@@ -15,9 +15,6 @@ def test_eats_while_charging():
     assert [stop.name for stop in stops] == ["B", "D"]
     assert meal.name == "B"
 
-def test_no_meal_fits():
-    result = fastest_trip_with_meal(chargers, 300, 150, 250, 0, 30)
-    assert result is None
-    
+
 def test_no_meal_fits():
     assert fastest_trip_with_meal(chargers, 300, 150, 250, 0, 30) is None

@@ -1,8 +1,11 @@
 import time
+from meals import fastest_trip_with_meal
 from planner import Charger, fastest_trip_dijkstra
 from routes import distance_miles, fetch_route, fill_gaps, miles_along
 from stations import fetch_stations, max_power_kw
 
+MEAL_WINDOW = 60     # start eating within an hour of the time you asked for
+MAX_MEAL_DELAY = 60  # a meal can add at most this many minutes
 MILES_PER_KWH = 3.5  # typical EV efficiency
 CAR_MAX_KW = 150     # fastest your car can charge
 
@@ -38,20 +41,32 @@ def chargers_on_route(stations, points, miles, max_miles_off=2):
     return sorted(chargers, key=lambda charger: charger.mile)
 
 
-def plan_real_trip(start, end, miles_left, full_range):
+def plan_real_trip(start, end, miles_left, full_range, meal_after=None):
     """start and end are (longitude, latitude). Return None if impossible."""
     route, total = fetch_route(start, end)
     points = fill_gaps(route)
     miles = miles_along(points)
     chargers = chargers_on_route(fetch_stations(), points, miles)
-    result = fastest_trip_dijkstra(chargers, total, miles_left, full_range)
-    if result is None:
+
+    fastest = fastest_trip_dijkstra(chargers, total, miles_left, full_range)
+    if fastest is None:
         return None
-    minutes, stops = result
+    minutes, stops = fastest
+    meal = None
+
+    if meal_after is not None:
+        with_meal = fastest_trip_with_meal(
+            chargers, total, miles_left, full_range,
+            meal_after, meal_after + MEAL_WINDOW,
+        )
+        if with_meal is not None and with_meal[0] - minutes <= MAX_MEAL_DELAY:
+            minutes, stops, meal = with_meal
+
     return {
         "minutes": minutes,
         "miles": total,
         "stops": stops,
+        "meal": meal,
         "route": route,
     }
 

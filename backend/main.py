@@ -19,6 +19,7 @@ class TripRequest(BaseModel):
     end: Location
     miles_left: float = Field(ge=0)
     full_range: float = Field(gt=0)
+    meal_after: float | None = Field(default=None, ge=0)
 
 
 @app.get("/health")
@@ -31,7 +32,7 @@ def create_trip(trip: TripRequest):
     start = (trip.start.longitude, trip.start.latitude)
     end = (trip.end.longitude, trip.end.latitude)
     try:
-        result = plan_real_trip(start, end, trip.miles_left, trip.full_range)
+        result = plan_real_trip(start, end, trip.miles_left, trip.full_range, trip.meal_after)
     except httpx.HTTPError:
         raise HTTPException(status_code=502, detail="Map or charger service failed")
     if result is None:

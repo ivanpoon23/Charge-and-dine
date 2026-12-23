@@ -1,0 +1,26 @@
+import chargers
+from planner import Charger
+
+STOPS = [Charger("A", 60), Charger("B", 110), Charger("C", 130), Charger("D", 210)]
+
+
+def plan(monkeypatch, meal_after):
+    monkeypatch.setattr(chargers, "fetch_route", lambda start, end: ([(-120, 36), (-119, 36)], 300))
+    monkeypatch.setattr(chargers, "fetch_stations", lambda: [])
+    monkeypatch.setattr(chargers, "chargers_on_route", lambda *args: STOPS)
+    return chargers.plan_real_trip(None, None, 150, 250, meal_after)
+
+
+def test_trip_includes_meal(monkeypatch):
+    trip = plan(monkeypatch, 90)
+    assert trip["meal"].name == "B"
+
+
+def test_skips_meal_that_takes_too_long(monkeypatch):
+    trip = plan(monkeypatch, 1000)
+    assert trip["meal"] is None
+    assert trip["minutes"] == 362
+
+
+def test_no_meal_requested(monkeypatch):
+    assert plan(monkeypatch, None)["meal"] is None

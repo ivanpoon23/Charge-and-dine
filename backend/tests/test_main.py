@@ -15,7 +15,7 @@ TRIP = {
 
 
 def test_trip_returns_stops(monkeypatch):
-    def fake_plan(start, end, miles_left, full_range):
+    def fake_plan(start, end, miles_left, full_range, meal_after):
         assert start == (-122.4194, 37.7749)
         return {"minutes": 424, "miles": 381, "stops": [Charger("Gustine", 110)], "route": []}
 
