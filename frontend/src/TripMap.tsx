@@ -42,9 +42,10 @@ export default function TripMap({ trip }: { trip: Trip | null }) {
 
   // 2. Draw the trip whenever it changes
   useEffect(() => {
-    if (!map || !trip) return;
+    if (!map) return;
 
-    map.getSource<GeoJSONSource>("route")?.setData(lineFrom(trip.route));
+    map.getSource<GeoJSONSource>("route")?.setData(lineFrom(trip?.route ?? []));
+    if (!trip) return;
 
     const markers = trip.stops.map((stop) =>
       new Marker()

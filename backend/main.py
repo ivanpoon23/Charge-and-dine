@@ -1,6 +1,7 @@
 import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from places import find_place
 
 from chargers import plan_real_trip
 
@@ -35,3 +36,13 @@ def create_trip(trip: TripRequest):
     if result is None:
         raise HTTPException(status_code=404, detail="No possible trip")
     return result
+
+@app.get("/places")
+def get_place(text: str):
+    try:
+        place = find_place(text)
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Place search failed")
+    if place is None:
+        raise HTTPException(status_code=404, detail=f"Couldn't find {text} in California")
+    return place
