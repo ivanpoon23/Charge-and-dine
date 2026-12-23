@@ -1,20 +1,20 @@
+import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from planner import Charger, fastest_trip_dijkstra
+from chargers import plan_real_trip
 
 app = FastAPI()
 
-CHARGERS = [
-    Charger("A", 60),
-    Charger("B", 110),
-    Charger("C", 130),
-    Charger("D", 210),
-]
+
+class Location(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
 
 
 class TripRequest(BaseModel):
-    destination: float = Field(gt=0)
+    start: Location
+    end: Location
     miles_left: float = Field(ge=0)
     full_range: float = Field(gt=0)
 
@@ -26,10 +26,12 @@ def health():
 
 @app.post("/trips")
 def create_trip(trip: TripRequest):
-    result = fastest_trip_dijkstra(
-        CHARGERS, trip.destination, trip.miles_left, trip.full_range
-    )
+    start = (trip.start.longitude, trip.start.latitude)
+    end = (trip.end.longitude, trip.end.latitude)
+    try:
+        result = plan_real_trip(start, end, trip.miles_left, trip.full_range)
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Map or charger service failed")
     if result is None:
         raise HTTPException(status_code=404, detail="No possible trip")
-    minutes, stops = result
-    return {"minutes": minutes, "stops": stops}
+    return result
