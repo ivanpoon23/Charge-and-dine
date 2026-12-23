@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, Popup, setWorkerUrl } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import type { Trip } from "./types";
+import "maplibre-gl/dist/maplibre-gl.css";
+setWorkerUrl(workerUrl);
 
 function lineFrom(coordinates: [number, number][]) {
   return {
