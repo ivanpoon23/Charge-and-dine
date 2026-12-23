@@ -19,3 +19,8 @@
   font-size: 16px;
   padding: 8px;
 }
+
+.stop-card {
+  text-align: left;
+  margin-bottom: 16px;
+}

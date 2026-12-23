@@ -4,19 +4,10 @@ import TripForm from "./TripForm";
 import type { FormValues } from "./TripForm";
 import TripMap from "./TripMap";
 import type { Trip } from "./types";
+import { findPlace, request } from "./api";
+import StopCard from "./StopCard";
 
-async function request(url: string, options?: RequestInit) {
-  const response = await fetch(url, options);
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(typeof data.detail === "string" ? data.detail : "Check your trip details");
-  }
-  return data;
-}
 
-function findPlace(text: string) {
-  return request(`/places?text=${encodeURIComponent(text)}`);
-}
 
 export default function App() {
   const [trip, setTrip] = useState<Trip | null>(null);
@@ -56,9 +47,7 @@ export default function App() {
       {trip && (
         <ol>
           {trip.stops.map((stop) => (
-            <li key={stop.name}>
-              {stop.name} (mile {Math.round(stop.mile)})
-            </li>
+            <StopCard key={stop.name} stop={stop} />
           ))}
         </ol>
       )}

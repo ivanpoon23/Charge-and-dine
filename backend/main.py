@@ -2,6 +2,7 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from places import find_place
+from food import food_near
 
 from chargers import plan_real_trip
 
@@ -46,3 +47,10 @@ def get_place(text: str):
     if place is None:
         raise HTTPException(status_code=404, detail=f"Couldn't find {text} in California")
     return place
+
+@app.get("/food")
+def get_food(latitude: float, longitude: float):
+    try:
+        return food_near(latitude, longitude)
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Food search is busy, try again in a minute")

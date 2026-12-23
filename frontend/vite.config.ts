@@ -10,6 +10,7 @@ export default defineConfig({
     proxy: {
       '/trips': 'http://127.0.0.1:8000',
       '/places': 'http://127.0.0.1:8000',
+      '/food': 'http://127.0.0.1:8000',
     },
   },
 })

@@ -11,3 +11,9 @@ export type Trip = {
   stops: Stop[];
   route: [number, number][];
 };
+
+export type Food = {
+  name: string;
+  cuisine: string;
+  walk_minutes: number;
+};
