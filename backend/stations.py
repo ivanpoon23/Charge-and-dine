@@ -31,7 +31,6 @@ def max_power_kw(station):
     for unit in station.get("ev_charging_units") or []:
         for connector in unit["connectors"].values():
             power = connector["power_kw"]
-            # your turn: if power isn't None and beats best, update best
             if power is not None and power > best:
                 best = power
     return best
