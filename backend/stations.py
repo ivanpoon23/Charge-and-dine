@@ -2,6 +2,7 @@ import os
 
 import httpx
 from dotenv import load_dotenv
+from functools import lru_cache
 
 load_dotenv()  # reads your .env file
 
@@ -21,6 +22,7 @@ def max_power_kw(station, plugs=TESLA_PLUGS):
                 best = power
     return best
 
+@lru_cache
 def fetch_stations(limit="all"):
     response = httpx.get(
         STATIONS_URL,

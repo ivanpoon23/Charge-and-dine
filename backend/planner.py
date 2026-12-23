@@ -7,6 +7,9 @@ class Charger:
     name: str
     mile:float
     miles_per_min: float = 5.0
+    longitude: float = 0.0
+    latitude: float = 0.0
+    
 
 def usable_miles(miles_left: float) -> float:
     return miles_left * 0.8
@@ -85,12 +88,7 @@ def fastest_trip_dijkstra(chargers, destination, miles_left, full_range):
             continue
 
         for stop in reachable_chargers(chargers, position, miles_left):
-            # your turn:
-            # 1. drive_time, miles_on_arrival, charged_to, charging_time
-            #    (same four lines as fastest_trip)
-            # 2. new_minutes = minutes + drive_time + charging_time
-            # 3. push (new_minutes, stop.mile, charged_to, stops + [stop])
-            
+                        
             drive_time = stop.mile - position
             miles_on_arrival = miles_left - drive_time
             charged_to = max(miles_on_arrival, full_range * 0.8)
