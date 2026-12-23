@@ -27,9 +27,13 @@ export default function App() {
           end,
           miles_left: values.milesLeft,
           full_range: values.fullRange,
+          meal_after: values.mealAfter,
         }),
       });
       setTrip(newTrip);
+      if (values.mealAfter !== null && !newTrip.meal) {
+        setMessage("No charging stop fits that mealtime, so here's the fastest trip");
+      }
     } catch (error) {
       setTrip(null);
       setMessage(error instanceof Error ? error.message : "Something went wrong");
@@ -45,9 +49,14 @@ export default function App() {
       {message && <p role="alert">{message}</p>}
       <TripMap trip={trip} />
       {trip && (
+        <p>
+          {Math.floor(trip.minutes / 60)} h {Math.round(trip.minutes % 60)} min, {Math.round(trip.miles)} miles
+        </p>
+      )}
+      {trip && (
         <ol>
           {trip.stops.map((stop) => (
-            <StopCard key={stop.name} stop={stop} />
+            <StopCard key={stop.name} stop={stop} isMeal={stop.name === trip.meal?.name} />
           ))}
         </ol>
       )}

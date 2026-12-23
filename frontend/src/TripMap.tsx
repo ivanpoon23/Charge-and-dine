@@ -48,7 +48,7 @@ export default function TripMap({ trip }: { trip: Trip | null }) {
     if (!trip) return;
 
     const markers = trip.stops.map((stop) =>
-      new Marker()
+      new Marker({ color: stop.name === trip.meal?.name ? "#ea580c" : "#2563eb" })
         .setLngLat([stop.longitude, stop.latitude])
         .setPopup(new Popup().setText(stop.name))
         .addTo(map),

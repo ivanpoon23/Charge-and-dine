@@ -2,7 +2,7 @@ import { useState } from "react";
 import { findFood } from "./api";
 import type { Food, Stop } from "./types";
 
-export default function StopCard({ stop }: { stop: Stop }) {
+export default function StopCard({ stop, isMeal }: { stop: Stop; isMeal: boolean }) {
   const [food, setFood] = useState<Food[] | null>(null);
   const [message, setMessage] = useState("");
 
@@ -18,6 +18,7 @@ export default function StopCard({ stop }: { stop: Stop }) {
 
   return (
     <li className="stop-card">
+      {isMeal && "🍽️ Eat here: "}
       <strong>{stop.name}</strong> (mile {Math.round(stop.mile)}){" "}
       {!food && <button onClick={loadFood}>Find food</button>}
       {message && <p>{message}</p>}
