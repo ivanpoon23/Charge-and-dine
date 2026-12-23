@@ -22,6 +22,13 @@ def nearest_point(location, points, miles):
     return best_distance, best_mile
 
 
+def might_be_near(location, points, max_miles_off):
+    """Quick check using every 20th point, about 5 miles apart."""
+    return any(
+        distance_miles(location, point) <= max_miles_off + 5
+        for point in points[::20]
+    )
+    
 def chargers_on_route(stations, points, miles, max_miles_off=2):
     chargers = []
     for station in stations:
@@ -29,6 +36,8 @@ def chargers_on_route(stations, points, miles, max_miles_off=2):
         if power == 0:
             continue  # power not listed
         location = (station["longitude"], station["latitude"])
+        if not might_be_near(location, points, max_miles_off):
+            continue
         distance, mile = nearest_point(location, points, miles)
         if distance <= max_miles_off:
             chargers.append(Charger(

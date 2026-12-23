@@ -3,7 +3,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from places import find_place
 from food import food_near
-
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 from chargers import plan_real_trip
 
 app = FastAPI()
@@ -55,3 +56,7 @@ def get_food(latitude: float, longitude: float):
         return food_near(latitude, longitude)
     except httpx.HTTPError:
         raise HTTPException(status_code=502, detail="Food search is busy, try again in a minute")
+    
+STATIC = Path(__file__).parent / "static"
+if STATIC.exists():
+    app.mount("/", StaticFiles(directory=STATIC, html=True))
