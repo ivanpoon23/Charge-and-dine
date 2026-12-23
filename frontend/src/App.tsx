@@ -48,7 +48,6 @@ export default function App() {
     <main className="app">
       <section className="panel">
         <h1>Charge and Dine</h1>
-        <p className="tagline">Plan a California road trip where you can eat while you charge.</p>
         <TripForm busy={busy} onSubmit={planTrip} />
         {message && <p className="alert" role="alert">{message}</p>}
         {trip && (
