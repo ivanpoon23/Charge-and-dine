@@ -1,26 +1,216 @@
+.app {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  height: 100dvh;
+}
+
+.panel {
+  overflow-y: auto;
+  padding: 28px 24px 40px;
+}
+
+.panel h1 {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin-top: 8px;
+  color: var(--shoulder);
+}
+
+/* Form */
 .trip-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  align-items: end;
-  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 10px;
+  margin: 24px 0;
+}
+
+.trip-form .wide,
+.trip-form button {
+  grid-column: 1 / -1;
 }
 
 .trip-form label {
   display: flex;
   flex-direction: column;
-  text-align: left;
+  justify-content: end;
+  gap: 4px;
   font-size: 14px;
+  font-weight: 600;
 }
 
-.trip-form input,
-.trip-form button {
+.trip-form input {
+  width: 100%;
+  padding: 11px 12px 9px;
+  border: 1.5px solid #9aa3a6;
+  border-radius: 6px;
+  font: inherit;
   font-size: 16px;
-  padding: 8px;
+  font-weight: 400;
+  color: inherit;
+  background: #fff;
 }
 
-.stop-card {
-  text-align: left;
+.trip-form button {
+  padding: 14px 12px 11px;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 750;
+  color: var(--asphalt);
+  background: var(--lane-yellow);
+  cursor: pointer;
+}
+
+.trip-form button:hover {
+  background: #ffb700;
+}
+
+.trip-form button:disabled {
+  background: var(--concrete);
+  cursor: wait;
+}
+
+:is(input, button):focus-visible {
+  outline: 3px solid var(--service-blue);
+  outline-offset: 2px;
+}
+
+.sign button:focus-visible {
+  outline-color: var(--lane-yellow);
+}
+
+.alert {
   margin-bottom: 16px;
+  padding: 12px 14px;
+  border-left: 5px solid var(--lane-yellow);
+  background: #fff6d9;
+}
+
+/* The trip, as a highway mileage sign */
+.sign {
+  padding: 5px;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--guide-green);
+}
+
+.sign-face {
+  padding: 16px 16px 6px;
+  border: 2.5px solid #fff;
+  border-radius: 10px;
+}
+
+.sign h2 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.sign-summary {
+  padding-bottom: 12px;
+}
+
+.sign-row {
+  padding: 14px 0 10px;
+  border-top: 1.5px solid rgb(255 255 255 / 0.35);
+}
+
+.sign-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.sign-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  font-size: 15px;
+}
+
+.sign-detail button {
+  flex-shrink: 0;
+  padding: 6px 12px 4px;
+  border: 1.5px solid #fff;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 650;
+  color: #fff;
+  background: none;
+  cursor: pointer;
+}
+
+.sign-detail button:hover {
+  color: var(--guide-green);
+  background: #fff;
+}
+
+/* Food, as a blue highway services sign */
+.services {
+  margin: 8px 0 6px;
+  padding: 10px 14px 6px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: var(--service-blue);
+}
+
+.services li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0 3px;
+}
+
+.services span:last-child {
+  white-space: nowrap;
+}
+
+/* Map */
+.map {
+  position: relative;
+  min-height: 0;
+  background: var(--concrete);
+}
+
+.map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.map-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+@media (max-width: 800px) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .panel {
+    padding: 22px 16px 32px;
+  }
+
+  .map {
+    order: -1;
+    height: 38dvh;
+  }
 }

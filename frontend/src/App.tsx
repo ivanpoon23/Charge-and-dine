@@ -11,6 +11,7 @@ import StopCard from "./StopCard";
 
 export default function App() {
   const [trip, setTrip] = useState<Trip | null>(null);
+  const [destination, setDestination] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -31,6 +32,7 @@ export default function App() {
         }),
       });
       setTrip(newTrip);
+      setDestination(end.name.split(",")[0]);
       if (values.mealAfter !== null && !newTrip.meal) {
         setMessage("No charging stop fits that mealtime, so here's the fastest trip");
       }
@@ -43,23 +45,33 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>Charge and Dine</h1>
-      <TripForm busy={busy} onSubmit={planTrip} />
-      {message && <p role="alert">{message}</p>}
+    <main className="app">
+      <section className="panel">
+        <h1>Charge and Dine</h1>
+        <p className="tagline">Plan a California road trip where you can eat while you charge.</p>
+        <TripForm busy={busy} onSubmit={planTrip} />
+        {message && <p className="alert" role="alert">{message}</p>}
+        {trip && (
+          <section className="sign">
+            <div className="sign-face">
+              <h2>
+                {Math.floor(trip.minutes / 60)} hr {Math.round(trip.minutes % 60)} min
+              </h2>
+              <p className="sign-summary">including charging{trip.meal && " and a meal"}</p>
+              <ol>
+                {trip.stops.map((stop) => (
+                  <StopCard key={stop.name} stop={stop} isMeal={stop.name === trip.meal?.name} />
+                ))}
+                <li className="sign-row sign-line">
+                  <span>{destination}</span>
+                  <span>{Math.round(trip.miles)}</span>
+                </li>
+              </ol>
+            </div>
+          </section>
+        )}
+      </section>
       <TripMap trip={trip} />
-      {trip && (
-        <p>
-          {Math.floor(trip.minutes / 60)} h {Math.round(trip.minutes % 60)} min, {Math.round(trip.miles)} miles
-        </p>
-      )}
-      {trip && (
-        <ol>
-          {trip.stops.map((stop) => (
-            <StopCard key={stop.name} stop={stop} isMeal={stop.name === trip.meal?.name} />
-          ))}
-        </ol>
-      )}
     </main>
   );
 }
