@@ -31,7 +31,7 @@ def test_tries_backup_server(monkeypatch):
         return FakeResponse()
 
     monkeypatch.setattr(food.httpx, "post", fake_post)
-    assert len(food.food_near(38, -121)) == 2
+    assert len(food.food_near(37.002, -121)) == 2
     assert calls == food.FOOD_URLS
 
 
@@ -42,3 +42,11 @@ def test_all_servers_down(monkeypatch):
     monkeypatch.setattr(food.httpx, "post", fail)
     with pytest.raises(httpx.HTTPError):
         food.food_near(39, -121)
+
+def test_uses_saved_food(monkeypatch):
+    def fail(*args, **kwargs):
+        raise AssertionError("should not contact the food service")
+
+    monkeypatch.setattr(food.httpx, "post", fail)
+    monkeypatch.setitem(food.SAVED_FOOD, food.food_key(40, -121), [{"name": "Saved Cafe"}])
+    assert food.food_near(40, -121) == [{"name": "Saved Cafe"}]
