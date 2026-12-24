@@ -1,6 +1,8 @@
 import time
-from meals import fastest_trip_with_meal
-from planner import Charger, fastest_trip_dijkstra
+from dataclasses import asdict
+
+from meals import MEAL_MINUTES, fastest_trip_with_meal
+from planner import STOP_MINUTES, Charger, fastest_trip_dijkstra
 from routes import distance_miles, fetch_route, fill_gaps, miles_along
 from stations import fetch_stations, max_power_kw
 
@@ -50,6 +52,31 @@ def chargers_on_route(stations, points, miles, max_miles_off=2):
     return sorted(chargers, key=lambda charger: charger.mile)
 
 
+def add_times(stops, miles_left, full_range, meal=None, meal_after=0):
+    """Add when you reach each stop, and how long you stay, in minutes."""
+    timed = []
+    position = 0
+    minutes = 0
+    for stop in stops:
+        drive_time = stop.mile - position  # 1 mile = 1 minute
+        arrive_after = minutes + drive_time
+        miles_on_arrival = miles_left - drive_time
+        miles_left = max(miles_on_arrival, full_range * 0.8)
+        charging_time = (miles_left - miles_on_arrival) / stop.miles_per_min + STOP_MINUTES
+        leave_after = arrive_after + charging_time
+        if stop == meal:
+            meal_start = max(arrive_after, meal_after)
+            leave_after = max(leave_after, meal_start + MEAL_MINUTES)
+        timed.append({
+            **asdict(stop),
+            "arrive_after": arrive_after,
+            "stay_minutes": leave_after - arrive_after,
+        })
+        position = stop.mile
+        minutes = leave_after
+    return timed
+
+
 def plan_real_trip(start, end, miles_left, full_range, meal_after=None):
     """start and end are (longitude, latitude). Return None if impossible."""
     route, total = fetch_route(start, end)
@@ -76,7 +103,7 @@ def plan_real_trip(start, end, miles_left, full_range, meal_after=None):
     return {
         "minutes": minutes,
         "miles": total,
-        "stops": stops,
+        "stops": add_times(stops, miles_left, full_range, meal, meal_after),
         "meal": meal,
         "meal_delay": meal_delay,
         "route": route,

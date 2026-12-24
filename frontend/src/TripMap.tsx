@@ -3,6 +3,7 @@ import { GeoJSONSource, LngLatBounds, Map as MapLibreMap, Marker, Popup, setWork
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Trip } from "./types";
+import { boltIcon, forkIcon } from "./icons";
 
 setWorkerUrl(workerUrl);
 
@@ -12,6 +13,18 @@ function lineFrom(coordinates: [number, number][]) {
     properties: {},
     geometry: { type: "LineString" as const, coordinates },
   };
+}
+
+/** A round or square badge for the map, with an optional icon and a popup */
+function makePin(kind: string, label: string, point: [number, number], icon = "") {
+  const badge = document.createElement("div");
+  badge.className = `pin pin-${kind}`;
+  badge.innerHTML = icon;
+  const pin = new Marker({ element: badge })
+    .setLngLat(point)
+    .setPopup(new Popup({ offset: 20 }).setText(label));
+  badge.setAttribute("aria-label", label);
+  return pin;
 }
 
 export default function TripMap({ trip }: { trip: Trip | null }) {
@@ -57,12 +70,20 @@ export default function TripMap({ trip }: { trip: Trip | null }) {
     map.getSource<GeoJSONSource>("route")?.setData(lineFrom(trip?.route ?? []));
     if (!trip) return;
 
-    const markers = trip.stops.map((stop) =>
-      new Marker({ color: stop.name === trip.meal?.name ? "#0b4a96" : "#00614a" })
-        .setLngLat([stop.longitude, stop.latitude])
-        .setPopup(new Popup().setText(stop.name))
-        .addTo(map),
-    );
+    const markers = [
+      makePin("start", "Start", trip.route[0]),
+      makePin("end", "Destination", trip.route[trip.route.length - 1]),
+      ...trip.stops.map((stop) => {
+        const isMeal = stop.name === trip.meal?.name;
+        return makePin(
+          isMeal ? "meal" : "charge",
+          stop.name,
+          [stop.longitude, stop.latitude],
+          isMeal ? forkIcon : boltIcon,
+        );
+      }),
+    ];
+    markers.forEach((marker) => marker.addTo(map));
 
     const bounds = new LngLatBounds();
     trip.route.forEach((point) => bounds.extend(point));

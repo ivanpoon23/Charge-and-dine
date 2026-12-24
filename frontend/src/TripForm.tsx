@@ -43,7 +43,7 @@ export default function TripForm({ busy, onSubmit }: Props) {
         <input name="fullRange" type="number" min="1" defaultValue="250" required />
       </label>
       <label>
-        Eat after (hrs)
+        Hours until you eat (hrs)
         <input name="mealHours" type="number" min="0" step="0.5" placeholder="Optional" />
       </label>
       <button disabled={busy}>{busy ? "Planning..." : "Plan trip"}</button>

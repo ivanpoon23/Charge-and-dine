@@ -208,6 +208,54 @@
   height: 100%;
 }
 
+/* Map pins. MapLibre positions these, so don't set transform or position here */
+.pin {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  background: var(--guide-green);
+  cursor: pointer;
+}
+
+.pin svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pin-meal {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: var(--service-blue);
+}
+
+.pin-meal svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pin-start,
+.pin-end {
+  width: 20px;
+  height: 20px;
+  border: 5px solid var(--asphalt);
+  background: #fff;
+}
+
+.pin-end {
+  background: var(--asphalt);
+}
+
+.maplibregl-popup-content {
+  padding: 10px 26px 8px 12px;
+  font-family: "Overpass Variable", system-ui, sans-serif;
+  font-size: 15px;
+}
+
 .map-error {
   position: absolute;
   inset: 0;

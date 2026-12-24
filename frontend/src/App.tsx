@@ -5,6 +5,7 @@ import type { FormValues } from "./TripForm";
 import TripMap from "./TripMap";
 import type { Trip } from "./types";
 import { findPlace, request } from "./api";
+import { formatMinutes } from "./format";
 import StopCard from "./StopCard";
 
 
@@ -73,9 +74,7 @@ export default function App() {
         {trip && (
           <section className="sign" ref={signRef}>
             <div className="sign-face">
-              <h2>
-                {Math.floor(trip.minutes / 60)} hr {Math.round(trip.minutes % 60)} min
-              </h2>
+              <h2>{formatMinutes(trip.minutes)}</h2>
               <p className="sign-summary">
                 including charging
                 {trip.meal_delay !== null && (

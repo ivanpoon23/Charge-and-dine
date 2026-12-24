@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { findFood } from "./api";
-import type { Food, Stop } from "./types";
+import { formatMinutes } from "./format";
+import type { Food, TripStop } from "./types";
 
-export default function StopCard({ stop, isMeal }: { stop: Stop; isMeal: boolean }) {
+export default function StopCard({ stop, isMeal }: { stop: TripStop; isMeal: boolean }) {
   const [food, setFood] = useState<Food[] | null>(null);
   const [message, setMessage] = useState("");
 
-  // "Lost Hills, CA - Tesla Supercharger" becomes a town and a station
-  const [town, station] = stop.name.split(/,? (?:CA )?- /);
+  // "Lost Hills, CA - Tesla Supercharger" becomes "Lost Hills"
+  const [town] = stop.name.split(/,? (?:CA )?- /);
 
   // The meal stop looks up its food by itself
   useEffect(() => {
@@ -44,7 +45,11 @@ export default function StopCard({ stop, isMeal }: { stop: Stop; isMeal: boolean
         <span>{Math.round(stop.mile)}</span>
       </div>
       <div className="sign-detail">
-        <span>{isMeal ? "Charge and eat here" : (station ?? "Charge here")}</span>
+        <span>
+          Arrive {formatMinutes(stop.arrive_after)} in
+          <br />
+          {isMeal ? "Charge and eat" : "Charge"} for {formatMinutes(stop.stay_minutes)}
+        </span>
         {!food && !loadingMeal && <button onClick={loadFood}>Find food</button>}
       </div>
       {loadingMeal && <p className="services services-loading">Looking for food...</p>}

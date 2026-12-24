@@ -27,3 +27,18 @@ def test_no_meal_requested(monkeypatch):
     trip = plan(monkeypatch, None)
     assert trip["meal"] is None
     assert trip["meal_delay"] is None
+
+
+def test_stop_times_add_up_to_the_trip_time(monkeypatch):
+    for meal_after in (None, 90, 200):
+        trip = plan(monkeypatch, meal_after)
+        last = trip["stops"][-1]
+        minutes = last["arrive_after"] + last["stay_minutes"] + trip["miles"] - last["mile"]
+        assert minutes == trip["minutes"]
+
+
+def test_stay_is_as_long_as_the_meal(monkeypatch):
+    stop = plan(monkeypatch, 90)["stops"][0]
+    assert stop["name"] == "B"
+    assert stop["arrive_after"] == 110
+    assert stop["stay_minutes"] == 40

@@ -5,10 +5,15 @@ export type Stop = {
   longitude: number;
 };
 
+export type TripStop = Stop & {
+  arrive_after: number;
+  stay_minutes: number;
+};
+
 export type Trip = {
   minutes: number;
   miles: number;
-  stops: Stop[];
+  stops: TripStop[];
   meal: Stop | null;
   meal_delay: number | null;
   route: [number, number][];
