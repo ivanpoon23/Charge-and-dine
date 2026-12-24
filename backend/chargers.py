@@ -62,6 +62,7 @@ def plan_real_trip(start, end, miles_left, full_range, meal_after=None):
         return None
     minutes, stops = fastest
     meal = None
+    meal_delay = None
 
     if meal_after is not None:
         with_meal = fastest_trip_with_meal(
@@ -69,6 +70,7 @@ def plan_real_trip(start, end, miles_left, full_range, meal_after=None):
             meal_after, meal_after + MEAL_WINDOW,
         )
         if with_meal is not None and with_meal[0] - minutes <= MAX_MEAL_DELAY:
+            meal_delay = with_meal[0] - minutes  # before minutes is replaced below
             minutes, stops, meal = with_meal
 
     return {
@@ -76,6 +78,7 @@ def plan_real_trip(start, end, miles_left, full_range, meal_after=None):
         "miles": total,
         "stops": stops,
         "meal": meal,
+        "meal_delay": meal_delay,
         "route": route,
     }
 

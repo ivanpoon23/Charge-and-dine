@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { findFood } from "./api";
 import type { Food, Stop } from "./types";
 
@@ -8,6 +8,24 @@ export default function StopCard({ stop, isMeal }: { stop: Stop; isMeal: boolean
 
   // "Lost Hills, CA - Tesla Supercharger" becomes a town and a station
   const [town, station] = stop.name.split(/,? (?:CA )?- /);
+
+  // The meal stop looks up its food by itself
+  useEffect(() => {
+    if (!isMeal) return;
+    let current = true;
+    findFood(stop)
+      .then((places) => {
+        if (current) setFood(places);
+      })
+      .catch(() => {
+        if (current) setMessage("Couldn't load food for this stop");
+      });
+    return () => {
+      current = false; // ignore the answer if a new trip replaced this one
+    };
+  }, [isMeal, stop]);
+
+  const loadingMeal = isMeal && !food && !message;
 
   async function loadFood() {
     setMessage("Looking for food...");
@@ -27,8 +45,9 @@ export default function StopCard({ stop, isMeal }: { stop: Stop; isMeal: boolean
       </div>
       <div className="sign-detail">
         <span>{isMeal ? "Charge and eat here" : (station ?? "Charge here")}</span>
-        {!food && <button onClick={loadFood}>Find food</button>}
+        {!food && !loadingMeal && <button onClick={loadFood}>Find food</button>}
       </div>
+      {loadingMeal && <p className="services services-loading">Looking for food...</p>}
       {message && <p>{message}</p>}
       {food?.length === 0 && <p>No food within walking distance</p>}
       {food && food.length > 0 && (

@@ -94,6 +94,7 @@
 
 /* The trip, as a highway mileage sign */
 .sign {
+  scroll-margin-top: 12px;
   padding: 5px;
   border-radius: 14px;
   color: #fff;
@@ -114,6 +115,13 @@
 
 .sign-summary {
   padding-bottom: 12px;
+}
+
+.sign-summary strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 19px;
+  font-weight: 700;
 }
 
 .sign-row {
@@ -173,8 +181,19 @@
   padding: 5px 0 3px;
 }
 
+/* Hold the space for six places, so the page does not jump when they load */
+.services-loading {
+  min-height: 208px;
+}
+
 .services span:last-child {
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* Map */

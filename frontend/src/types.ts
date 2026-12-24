@@ -10,6 +10,7 @@ export type Trip = {
   miles: number;
   stops: Stop[];
   meal: Stop | null;
+  meal_delay: number | null;
   route: [number, number][];
 };
 

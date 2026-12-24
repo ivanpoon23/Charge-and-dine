@@ -14,6 +14,7 @@ def plan(monkeypatch, meal_after):
 def test_trip_includes_meal(monkeypatch):
     trip = plan(monkeypatch, 90)
     assert trip["meal"].name == "B"
+    assert trip["meal_delay"] == 3  # 365 minutes with a meal, 362 without
 
 
 def test_skips_meal_that_takes_too_long(monkeypatch):
@@ -23,4 +24,6 @@ def test_skips_meal_that_takes_too_long(monkeypatch):
 
 
 def test_no_meal_requested(monkeypatch):
-    assert plan(monkeypatch, None)["meal"] is None
+    trip = plan(monkeypatch, None)
+    assert trip["meal"] is None
+    assert trip["meal_delay"] is None

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import TripForm from "./TripForm";
 import type { FormValues } from "./TripForm";
@@ -14,6 +14,14 @@ export default function App() {
   const [destination, setDestination] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const signRef = useRef<HTMLElement>(null);
+
+  // On a phone the result is below the form, so bring it into view
+  useEffect(() => {
+    if (trip && window.matchMedia("(max-width: 800px)").matches) {
+      signRef.current?.scrollIntoView();
+    }
+  }, [trip]);
 
   async function planTrip(values: FormValues) {
     setBusy(true);
@@ -50,13 +58,30 @@ export default function App() {
         <h1>Charge and Dine</h1>
         <TripForm busy={busy} onSubmit={planTrip} />
         {message && <p className="alert" role="alert">{message}</p>}
-        {trip && (
+        {!trip && !message && (
           <section className="sign">
+            <div className="sign-face">
+              <h2>{busy ? "Finding your stops" : "Eat while you charge"}</h2>
+              <p className="sign-summary">
+                {busy
+                  ? "This can take a few seconds."
+                  : "Enter a California trip to see where to stop, charge and eat."}
+              </p>
+            </div>
+          </section>
+        )}
+        {trip && (
+          <section className="sign" ref={signRef}>
             <div className="sign-face">
               <h2>
                 {Math.floor(trip.minutes / 60)} hr {Math.round(trip.minutes % 60)} min
               </h2>
-              <p className="sign-summary">including charging{trip.meal && " and a meal"}</p>
+              <p className="sign-summary">
+                including charging
+                {trip.meal_delay !== null && (
+                  <strong>Your meal adds {Math.round(trip.meal_delay)} min</strong>
+                )}
+              </p>
               <ol>
                 {trip.stops.map((stop) => (
                   <StopCard key={stop.name} stop={stop} isMeal={stop.name === trip.meal?.name} />
